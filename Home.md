@@ -1,7 +1,7 @@
 # 👋 Welcome to the Neodyme Documentation
 
 Welcome to the official **Neodyme Wiki**!  
-Here, you'll find everything you need to understand, configure, and contribute to **Neodyme**, the optimized Fortnite backend project.
+Here, you'll find everything you need to understand, configure, and contribute to **Neodyme**.
 
 ---
 
