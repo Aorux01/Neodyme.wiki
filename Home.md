@@ -5,16 +5,6 @@ Here, you'll find everything you need to understand, configure, and contribute t
 
 ---
 
-## 🧭 What You’ll Find Here
-
-This documentation is designed to be **clear**, **complete**, and **accessible** — whether you’re:
-- 🧑‍💻 A **developer** contributing to Neodyme, or  
-- 🧠 A **user** setting up your own private backend.  
-
-Each section explains how a specific part of Neodyme works, from authentication to matchmaking, and provides examples, setup guides, and technical references.
-
----
-
 ## 📚 Documentation Structure
 
 | Section | Description |
