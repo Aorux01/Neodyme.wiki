@@ -19,7 +19,7 @@ Each section explains how a specific part of Neodyme works, from authentication 
 
 | Section | Description |
 |----------|--------------|
-| [Getting Started](./getting-started.md) | Installation, setup, and configuration |
+| [Getting Started](./getting_started.md) | Installation, setup, and configuration |
 
 ---
 
