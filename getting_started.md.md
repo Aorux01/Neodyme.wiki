@@ -317,9 +317,8 @@ You should see server status information confirming it's running correctly.
 
 - 📖 **Documentation**: Browse the complete wiki for detailed guides
 - 🐛 **Bug Reports**: Create issues on GitHub with detailed descriptions
-- 💬 **Community Support**: Join our Discord server for real-time help
 - 🔧 **Contributions**: Submit pull requests with improvements and fixes
 
-**Your Neodyme server is now ready!** 🎉
+**Your Neodyme server is now ready!**
 
-Next, explore the web interface at `http://localhost:3551` to manage your server through the browser-based admin panel.
+Explore too the web interface at `http://localhost:3551` to manage your server through the browser-based admin panel.
