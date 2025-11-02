@@ -39,7 +39,7 @@ port=3551
 # Current version of your Neodyme backend installation
 version=1.0.1
 
-# API version compatibility - determines which client APIs are available
+# API version
 apiVersion=v1.1
 
 # When true, allows clients with any game version to connect
