@@ -306,13 +306,6 @@ You should see server status information confirming it's running correctly.
 - Check firewall settings aren't blocking incoming connections
 - Ensure `customVersion=true` if using non-standard client versions
 
-## 📖 Next Steps
-
-- 📚 [System Architecture](architecture.md) - Deep dive into Neodyme's internal structure
-- 🔐 [Security Guide](security.md) - Advanced security configuration and best practices
-- 🎮 [Matchmaking System](matchmaking.md) - Configure and optimize player matching
-- 🚀 [Production Deployment](deployment.md) - Scale your server for production usage
-
 ## 🆘 Need Help?
 
 - 📖 **Documentation**: Browse the complete wiki for detailed guides
