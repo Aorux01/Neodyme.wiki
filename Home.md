@@ -11,6 +11,7 @@ Here, you'll find everything you need to understand, configure, and contribute t
 |----------|--------------|
 | [Getting Started](./getting_started.md) | Installation, setup, and configuration |
 | [Plugins](./plugin.md) | Create and install a plugin |
+| [Commands](./commands.md) | Commands available |
 
 ---
 
