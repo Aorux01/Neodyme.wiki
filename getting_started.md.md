@@ -19,6 +19,7 @@ Before you begin, make sure you have installed:
 ### Method 1: Batch File (Recommended for Windows)
 ```bash
 # Simply double-click:
+install_packages.bat (only required once)
 start.bat
 ```
 
