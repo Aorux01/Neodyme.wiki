@@ -191,20 +191,6 @@ cubeSpawnDate=2021-06-15T18:00:00.000Z
 cubeLakeDate=2021-07-01T18:00:00.000Z
 ```
 
-### 👥 Server Capacity
-```properties
-# Maximum number of concurrent player connections
-maxPlayers=10000
-
-# Percentage of maxPlayers at which waiting room activates
-# Example: 80% of 10000 = 8000 players triggers waiting room
-waitingRoomThreshold=80
-
-# Waiting time multiplier (minutes per percentage over threshold)
-# Example: 81% full = 2 min wait, 82% = 4 min, etc.
-waitingRoom_1=2
-```
-
 ### 🎯 Game Server Integration
 ```properties
 # Secret key for authenticating game servers (change in production)
