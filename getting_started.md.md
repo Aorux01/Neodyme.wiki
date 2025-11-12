@@ -230,14 +230,7 @@ maintenanceEstimatedDowntime=2025-10-27T15:00:00Z
 ```
 
 ### 📰 News System
-- `BattlePassNews.json`: Battle Pass announcements and updates
-- `CreativeNews.json`: Creative mode discoveries and featured islands
-- `SaveTheWorldNews.json`: Save the World mission alerts and events
-
-### 💬 Custom Messages
-- `MOTD`: Message of the Day - displayed when players first connect
-- `LoginMessage`: Shown during login process
-- `Emergency`: Critical announcements for server issues or important updates
+- `GameServers.json`: Game servers system
 
 ## 🚀 First Startup
 
