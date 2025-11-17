@@ -38,17 +38,17 @@ The server is primarily configured via the `server.properties` file. Here's a de
 port=3551
 
 # Current version of your Neodyme backend installation
-version=1.0.1
+version=1.1.0
 
 # API version
-apiVersion=v1.1
+apiVersion=1.1
 
 # When true, allows clients with any game version to connect
 # When false, forces clients to use the specific version below
 customVersion=true
 
 # Specific Fortnite game version required if customVersion is false
-fnVersion=3.60
+fnVersion=3.50
 ```
 
 ### 🐞 Debug Settings
@@ -60,16 +60,10 @@ debug=true
 debugRequests=false
 
 # Log all server responses sent to clients (can be very verbose)
-debugResponse=false
+debugResponses=false
 
 # Log client IP addresses in console (privacy consideration)
 debugIps=false
-
-# Save server logs to files in the logs/ directory
-loggingFile=true
-
-# Automatically delete log files older than this number of days
-loggingFileExpireDays=7
 ```
 
 ### 🎮 Feature Toggles
@@ -85,6 +79,9 @@ xmppEnable=true
 
 # Port for XMPP connections (typically 80, 5222, or 443)
 xmppPort=80
+
+# XMPP domain for authentication
+xmppDomain=prod.ol.epicgames.com
 
 # Enable web-based admin interface for server management
 webInterface=true
@@ -112,10 +109,10 @@ databaseBackup=true
 databaseBackupInterval=60
 
 # How long to keep backup files before automatic deletion (0 = keep forever)
-databaseBackupExpireDays=7
+databaseBackupExpiryDays=7
 
 # Format JSON database files for human readability (adds whitespace)
-jsonBeautify=true
+getJsonSpacing=true
 
 # SQLite journaling mode: WAL (Write-Ahead Logging) provides better concurrency
 sqliteJournalMode=WAL
@@ -142,7 +139,7 @@ helmetEnable=true
 trustProxy=true
 
 # Maximum size for request bodies (prevents memory exhaustion attacks)
-LimitBodySize=50mb
+limitBodySize=50mb
 ```
 
 ### 🔑 Authentication Settings
@@ -171,24 +168,31 @@ allowMultipleSessions=true
 ```properties
 # Master switch for all in-game events
 bEnableAllEvents=true
+bAllSTWEventsActivated=true
 
 # Individual event toggles - set to true to activate specific events
 bEnableGeodeEvent=false
+geodeEventStartDate=2020-01-01T00:00:00.000Z
+
 bEnableCrackInTheSky=false
+
 bEnableS4OddityPrecursor=false
 bEnableS4OddityExecution=false
-bEnableS5OddityPrecursor=false
-bEnableS5OddityExecution=false
-bEnableBlockbusterRiskyEvent=false
-bEnableCubeLightning=false
-bEnableCubeLake=false
+S4OddityEventStartDate=2020-01-01T00:00:00.000Z
+S4OddityEventsInterval=0
 
-# Event timing - set to future dates to schedule automatic activation
-geodeEventStartDate=2024-01-01T18:00:00.000Z
-S5OddityPrecursorDate=2020-12-15T18:00:00.000Z
-S5OddityExecutionDate=2021-01-05T18:00:00.000Z
-cubeSpawnDate=2021-06-15T18:00:00.000Z
-cubeLakeDate=2021-07-01T18:00:00.000Z
+bEnableS5OddityPrecursor=false
+S5OddityPrecursorDate=2020-01-01T00:00:00.000Z
+bEnableS5OddityExecution=false
+S5OddityExecutionDate=2020-01-01T00:00:00.000Z
+
+bEnableCubeLightning=false
+cubeSpawnDate=2020-01-01T00:00:00.000Z
+
+bEnableBlockbusterRiskyEvent=false
+
+bEnableCubeLake=false
+cubeLakeDate=2020-01-01T00:00:00.000Z
 ```
 
 ### 🎯 Game Server Integration
@@ -201,6 +205,32 @@ gameServerHeartbeatInterval=30
 
 # How long before unresponsive game servers are considered offline
 gameServerTimeout=120
+```
+
+### 🎮 Profile Configuration
+```properties
+# Grant founder's packs to all accounts
+bGrantFoundersPacks=false
+
+# Mark all seasonal quests as completed
+bCompletedSeasonalQuests=false
+
+# Enable all Save The World events for profiles
+bAllSTWEventsActivated=false
+```
+
+### 🏢 Server Capacity & Waiting Room
+```properties
+# Maximum number of players connected simultaneously to the server
+maxPlayers=10000
+
+# WaitingRoom activation threshold (percentage)
+waitingRoomThreshold=80
+
+# WaitingRoom delays (percentage: minutes)
+# If waitingRoomThreshold is 80 and this value is 2,
+# then at 81% capacity, players wait 2 minutes. 82% = 4 minutes, etc.
+waitingRoom_1=2
 ```
 
 ### 🔧 Maintenance Mode
@@ -217,20 +247,89 @@ maintenanceEstimatedDowntime=2025-10-27T15:00:00Z
 
 ## 📁 Content Configuration (config/ folder)
 
-### 🛍️ Automatic Shop (`shop.json`)
+### 🎮 XP System (`xp_config.json`)
+Configure the experience and leveling system for Battle Pass progression:
+
 ```json
 {
-  "daily": [
-    // Items that rotate daily in the item shop
-  ],
-  "featured": [
-    // Featured items with special placement and longer durations
-  ]
+  "maxLevel": 100,
+  "xpPerLevel": 80000,
+  "bookXpPerLevel": 1,
+  "bookXpRequiredForStar": 10,
+  "xpRewards": {
+    "kill": 300,
+    "elimination": 300,
+    "assist": 150,
+    "revive": 500,
+    "reboot": 800,
+    "chestOpen": 125,
+    "ammoBoxOpen": 75,
+    "supplyDrop": 500,
+    "medalBronze": 500,
+    "medalSilver": 1000,
+    "medalGold": 2000,
+    "medalPunchcard": 14000,
+    "win": 3000,
+    "top10": 1000,
+    "top25": 500,
+    "survivalMinute": 170,
+    "damageDealt": 1
+  }
 }
 ```
 
-### 📰 News System
-- `GameServers.json`: Game servers system
+**Configuration details:**
+- `maxLevel`: Maximum Battle Pass level (default: 100)
+- `xpPerLevel`: XP required to advance one level (default: 80,000)
+- `bookXpPerLevel`: Book XP awarded per level (default: 1)
+- `bookXpRequiredForStar`: Book XP needed for one Battle Star (default: 10)
+- `xpRewards`: XP amounts awarded for various in-game actions
+
+### 🛍️ Shop System (`shop_config.json`)
+Configure automatic item shop rotation and filtering:
+
+```json
+{
+  "shopRotationTime": "00:00",
+  "shopDailyItemsCount": 6,
+  "shopFeaturedItemsCount": 8,
+  "shopChapterLimit": 5,
+  "shopSeasonLimit": "REMIX",
+  "shopExcludedItems": []
+}
+```
+
+**Configuration details:**
+- `shopRotationTime`: Daily rotation time in UTC (format: "HH:MM")
+- `shopDailyItemsCount`: Number of items in the daily section (default: 6)
+- `shopFeaturedItemsCount`: Number of items in the featured section (default: 8)
+- `shopChapterLimit`: Maximum chapter number for shop items (default: 5)
+- `shopSeasonLimit`: Maximum season identifier for shop items (e.g., "REMIX")
+- `shopExcludedItems`: Array of item IDs to exclude from shop rotation
+
+**Note:** These settings work in conjunction with `autoShopRotation=true` in `server.properties`.
+
+### 🎮 Game Servers (`gameserver_lists.json`)
+Configure available game servers by region and mode. The file contains:
+
+**Regional configuration:**
+- Server locations (NAE, NAW, EU, ASIA, OCE, BR, ME)
+- Ping URLs for latency testing
+- Individual server definitions with IP, port, and capacity
+
+**Game mode settings:**
+- Battle Royale modes (Solo, Duos, Squads)
+- Creative mode
+- Arena modes
+- Player limits and team sizes
+
+**Matchmaking settings:**
+- Load balancing strategy
+- Queue timeouts and ping limits
+- Bot fill configuration
+- Session assignment delays
+
+See the complete `gameserver_lists.json` example in your installation directory.
 
 ## 🚀 First Startup
 
@@ -245,14 +344,13 @@ cd neodyme
 npm install
 ```
 
-### 3. Configure the server
-Edit `server.properties` with your settings. **Critical security changes:**
-```properties
-jwtSecret=generate-a-very-long-random-string-here
-gameServerSecret=another-unique-random-string-here
-```
+### 4. Configure content files
+Create or edit configuration files in the `config/` folder:
+- `xp_config.json` - XP and leveling system
+- `shop_config.json` - Shop rotation settings
+- `gameserver_lists.json` - Game server definitions
 
-### 4. Start the server
+### 5. Start the server
 ```bash
 # Windows:
 start.bat
@@ -260,13 +358,6 @@ start.bat
 # Linux/Mac:
 node server.js
 ```
-
-### 5. Verify operation
-Open your browser and navigate to:
-```
-http://localhost:3551/status
-```
-You should see server status information confirming it's running correctly.
 
 ## 🔍 Common Troubleshooting
 
@@ -286,6 +377,18 @@ You should see server status information confirming it's running correctly.
 - Check firewall settings aren't blocking incoming connections
 - Ensure `customVersion=true` if using non-standard client versions
 
+### ❌ Shop not rotating
+- Verify `autoShopRotation=true` in `server.properties`
+- Check `shop_config.json` exists with valid configuration
+- Ensure shop rotation time is correctly formatted ("HH:MM")
+- Check server logs for shop rotation errors
+
+### ❌ XP not being awarded
+- Verify `xp_config.json` exists and contains valid XP rewards
+- Check that game server is properly connected and authenticated
+- Review server logs for XP calculation errors
+- Ensure profile data is being saved correctly
+
 ## 🆘 Need Help?
 
 - 📖 **Documentation**: Browse the complete wiki for detailed guides
@@ -294,4 +397,4 @@ You should see server status information confirming it's running correctly.
 
 **Your Neodyme server is now ready!**
 
-Explore too the web interface at `http://localhost:3551` to manage your server through the browser-based admin panel.
+Explore the web interface at `http://localhost:3551` to manage your server through the browser-based admin panel.
