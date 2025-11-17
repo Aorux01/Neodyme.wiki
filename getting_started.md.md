@@ -344,6 +344,13 @@ cd neodyme
 npm install
 ```
 
+### 3. Configure the server
+Edit `server.properties` with your settings. **Critical security changes:**
+```properties
+jwtSecret=generate-a-very-long-random-string-here
+gameServerSecret=another-unique-random-string-here
+```
+
 ### 4. Configure content files
 Create or edit configuration files in the `config/` folder:
 - `xp_config.json` - XP and leveling system
