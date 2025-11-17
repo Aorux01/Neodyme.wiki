@@ -31,7 +31,7 @@ Displays current memory usage.
 Shows the current Neodyme version.
 ```bash
 /version
-# Output: Neodyme Version: 1.1.0
+# Output: Neodyme Version: 1.1.1
 ```
 
 ### ⚙️ Server Management Commands
