@@ -31,7 +31,7 @@ Displays current memory usage.
 Shows the current Neodyme version.
 ```bash
 /version
-# Output: Neodyme Version: 1.0.1
+# Output: Neodyme Version: 1.1.0
 ```
 
 ### ⚙️ Server Management Commands
@@ -106,18 +106,40 @@ Creates a new player account.
 #          Account ID: abc123...
 ```
 
-#### `/op <enable|disable> <email|accountId>`
-Grants or removes administrator privileges.
+#### `/admin set <username> <role>`
+Sets a player's role with various staff levels.
 ```bash
-/op enable player@example.com    # Make player admin
-/op disable abc123...            # Remove admin rights
+/admin set "Cool Player" admin       # Set as Admin
+/admin set "Cool Player" 2           # Set as Admin (by ID)
+/admin set "Cool Player" moderator   # Set as Moderator
+/admin set "Cool Player" helper      # Set as Helper
+/admin set "Cool Player" founder     # Set as Founder
+/admin set "Cool Player" 0           # Remove role (regular player)
 ```
 
-#### `/admin <username> <add|remove>`
-Alternative command for managing admin rights by username.
+**Available Roles:**
+- `0` or `player` - Regular player (no prefix)
+- `1` or `founder` - Founder [FOUNDER] (Purple)
+- `2` or `admin` - Administrator [ADMIN] (Red)
+- `3` or `moderator` (or `mod`) - Moderator [MODERATOR] (Yellow)
+- `4` or `helper` - Helper [HELPER] (Cyan)
+
+#### `/admin list`
+Lists all staff members grouped by role.
 ```bash
-/admin "Cool Player" add     # Make player admin
-/admin "Cool Player" remove  # Remove admin rights
+/admin list
+# Output: Found 5 staff member(s):
+#
+#         [ADMIN] (2):
+#           1. Cool Player
+#           2. Server Owner
+#
+#         [MODERATOR] (2):
+#           1. Mod123
+#           2. Mod456
+#
+#         [HELPER] (1):
+#           1. Helper1
 ```
 
 ### 🛍️ Shop Management Commands
@@ -149,31 +171,49 @@ Displays shop rotation timing information.
 
 ### 🚫 Ban Management Commands
 
-#### `/ban <username> <reason> [duration]`
+#### `/ban add <username> <reason> [duration]`
 Bans a player with optional duration.
 ```bash
-/ban "BadPlayer" "Cheating"           # Permanent ban
-/ban "ToxicPlayer" "Harassment" "7d"  # 7-day ban
-/ban "Spammer" "Spamming" "2h"        # 2-hour ban
+/ban add "BadPlayer" "Cheating"           # Permanent ban
+/ban add "ToxicPlayer" "Harassment" "7d"  # 7-day ban
+/ban add "Spammer" "Spamming" "2h"        # 2-hour ban
 ```
 
-#### `/unban <username>`
+**Duration formats:**
+- `h` - Hours (e.g., `2h`, `24h`)
+- `d` - Days (e.g., `7d`, `30d`)
+- `m` - Months (e.g., `1m`, `6m`)
+- Omit duration for permanent ban
+
+#### `/ban remove <username>`
 Unbans a previously banned player.
 ```bash
-/unban "BadPlayer"
+/ban remove "BadPlayer"
 # Output: Player "BadPlayer" has been unbanned
 ```
 
-#### `/baninfo <username>`
+#### `/ban info <username>`
 Shows detailed ban information for a player.
 ```bash
-/baninfo "BadPlayer"
+/ban info "BadPlayer"
 # Output: Ban information for "BadPlayer":
 #          Account ID: abc123...
 #          Banned: YES
 #          Banned at: 2024-01-15 10:30:00
 #          Expires: PERMANENT
-#          Reasons: Cheating
+#          Reasons:
+#            1. Cheating
+```
+
+#### `/ban list`
+Lists all currently banned players.
+```bash
+/ban list
+# Output: Found 3 banned player(s):
+#         1. BadPlayer - Expires: PERMANENT
+#            Reason: Cheating
+#         2. ToxicPlayer - Expires: 2024-01-22 10:30:00
+#            Reason: Harassment
 ```
 
 ### 👤 Player Information Commands
@@ -185,7 +225,7 @@ Displays comprehensive information about a player.
 # Output: Player information for "Cool Player":
 #          Account ID: abc123...
 #          Email: player@example.com
-#          Admin: YES
+#          Role: Admin
 #          Banned: NO
 #          V-Bucks: 1500
 #          Last login: 2024-01-15 14:25:00
@@ -219,20 +259,33 @@ Shows backup system statistics.
 #          - Total size: 120.5 MB
 #          - Backup expiry: 7 days
 #          - Auto backup interval: 60 minutes
+#          - Next backup: 2024-01-15 15:30:00
+#          - System status: Idle
 ```
 
 #### `/backup restore <backup-name>`
 Restores a backup (requires confirmation).
 ```bash
 /backup restore backup-20240115-143000
-# Then confirm with: /confirm restore
+# Output: WARNING: You are about to restore backup: backup-20240115-143000
+#         This will OVERWRITE all current data with the backup data!
+#         The server will need to be restarted after restoration.
+#         Type /confirm restore to confirm or anything else to cancel.
+
+# Then confirm with:
+/confirm restore
 ```
 
 #### `/backup delete <backup-name>`
 Deletes a backup (requires confirmation).
 ```bash
 /backup delete backup-20240110-090000
-# Then confirm with: /confirm delete
+# Output: You are about to delete backup: backup-20240110-090000
+#         This action cannot be undone!
+#         Type /confirm delete to confirm or anything else to cancel.
+
+# Then confirm with:
+/confirm delete
 ```
 
 #### `/backup cleanup`
@@ -260,6 +313,14 @@ Cancels any pending operations.
 
 ## 🎯 Usage Tips
 
+### Role Hierarchy
+The role system follows this hierarchy (highest to lowest):
+1. **Admin** - Full server control
+2. **Moderator** - Player management and moderation
+3. **Helper** - Support and assistance
+4. **Founder** - Special recognition role
+5. **Player** - Regular user
+
 ### Command Auto-completion
 The command system supports partial matching:
 ```bash
@@ -269,14 +330,16 @@ The command system supports partial matching:
 
 ### Color-coded Output
 - ✅ **Green**: Success messages
-- ℹ️ **Blue**: Information messages  
+- ℹ️ **Blue/Cyan**: Information messages and command syntax
 - ⚠️ **Yellow**: Warning messages
-- ❌ **Red**: Error messages
-- 🎨 **Cyan**: Command syntax and important values
+- ❌ **Red**: Error messages and critical information
+- 🟣 **Magenta**: Founder role
+- 🔵 **Cyan**: Helper role
 
 ### Safe Operations
 - Backup operations require explicit confirmation
-- Plugin reloading maintains state where possible
+- Ban operations can be temporary or permanent
+- Role changes are immediate but reversible
 - All commands include error handling and validation
 
 ## 🔧 Advanced Usage
@@ -295,6 +358,7 @@ The command system supports partial matching:
 /backup create
 /plugins reload all
 /shop rotate
+/ban list  # Check for expired bans
 ```
 
 ### Player Management Workflow
@@ -303,10 +367,25 @@ The command system supports partial matching:
 /player "SuspiciousPlayer"
 
 # If needed, take action
-/ban "SuspiciousPlayer" "Suspicious activity" "1d"
+/ban add "SuspiciousPlayer" "Suspicious activity" "1d"
 
 # Verify action
-/baninfo "SuspiciousPlayer"
+/ban info "SuspiciousPlayer"
+```
+
+### Staff Management
+```bash
+# Promote a player to helper
+/admin set "NewHelper" helper
+
+# Check all staff members
+/admin list
+
+# Promote helper to moderator
+/admin set "NewHelper" moderator
+
+# Demote back to regular player
+/admin set "NewHelper" 0
 ```
 
 ## 🚨 Troubleshooting
@@ -316,20 +395,37 @@ The command system supports partial matching:
 - Use `/help` to see all available commands
 - Ensure you're using the correct syntax
 
-### Permission Issues
-- Some commands may require admin privileges
-- Use `/op` command to grant admin rights if needed
+### Role Assignment Issues
+- Verify the player exists: `/player <username>`
+- Use exact username (case-sensitive)
+- Valid roles: 0-4 or player/founder/admin/moderator/helper
 
-### Operation Failures
-- Check server logs for detailed error messages
-- Verify database connectivity for account-related commands
-- Ensure sufficient disk space for backup operations
+### Ban Management Issues
+- Check if player is already banned: `/ban info <username>`
+- Use correct duration format: `2h`, `7d`, `1m`
+- List all bans to verify: `/ban list`
+
+### Backup Operation Failures
+- Ensure sufficient disk space
+- Check write permissions in backup directory
+- Verify backup name exists: `/backup list`
 
 ## 📝 Notes
 
 - All commands are executed in real-time and affect the running server
 - Most commands provide immediate feedback with color-coded responses
 - Critical operations (like backup restore) require confirmation for safety
+- The role system allows for granular permission management
+- Bans can be temporary or permanent with automatic expiry handling
 - The command system is designed to be intuitive and developer-friendly
+
+## 🎨 Role Display in Game
+
+Players with roles will have their role displayed as a prefix:
+- `[FOUNDER] PlayerName`
+- `[ADMIN] PlayerName`
+- `[MODERATOR] PlayerName`
+- `[HELPER] PlayerName`
+- `PlayerName` - No prefix for regular players
 
 **The command system provides complete server management without needing to restart or modify configuration files manually!** 🎉
