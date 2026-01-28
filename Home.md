@@ -26,7 +26,7 @@ Your feedback helps keep this project growing and accessible to everyone!
 
 ---
 
-### ✨ Thank You
+## ✨ Thank You
 
 Thank you for contributing, testing, or simply reading!  
 We hope this documentation helps you understand Neodyme better — and inspires you to build something awesome with it
