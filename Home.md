@@ -19,7 +19,7 @@ Here you'll find everything you need to understand, configure, and extend **Neod
 | Page | Description |
 |------|-------------|
 | [Web Interface](./web_interface.md) | Dashboard, moderator panel, admin panel, developer panel |
-| [Database](./database.md) | JSON, MongoDB, backup system, migration |
+| [Database](./Database) | JSON, MongoDB, backup system, migration |
 | [Security](./security.md) | Authentication, rate limiting, HTTPS, audit logging |
 
 ### Development
