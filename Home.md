@@ -1,34 +1,51 @@
-# 👋 Welcome to the Neodyme Documentation
+# Welcome to the Neodyme Documentation
 
-Welcome to the official **Neodyme Wiki**!  
-Here, you'll find everything you need to understand, configure, and contribute to **Neodyme**.
+Welcome to the official **Neodyme Wiki**!
+Here you'll find everything you need to understand, configure, and extend **Neodyme** - a fully-featured Fortnite backend server.
 
----
-
-## 📚 Documentation Structure
-
-| Section | Description |
-|----------|--------------|
-| [Getting Started](./getting_started.md) | Installation, setup, and configuration |
-| [Plugins](./plugin.md) | Create and install a plugin |
-| [Commands](./commands.md) | Commands available |
+**Current Version:** 1.2.0 | **API Version:** 1.3
 
 ---
 
-## 🧩 Contribution & Feedback
+## Documentation
 
-This documentation is constantly evolving.  
-If you notice an error, want to improve an explanation, or add a missing section, feel free to:
-- Open an **issue** or **pull request** on GitHub  
-- Or share your suggestions directly in the discussions tab  
+### Getting Started
+| Page | Description |
+|------|-------------|
+| [Getting Started](./getting_started.md) | Installation, setup, and full configuration reference |
+| [Commands](./commands.md) | Console command reference |
 
-Your feedback helps keep this project growing and accessible to everyone!
+### Features
+| Page | Description |
+|------|-------------|
+| [Web Interface](./web_interface.md) | Dashboard, moderator panel, admin panel, developer panel |
+| [Database](./database.md) | JSON, MongoDB, backup system, migration |
+| [Security](./security.md) | Authentication, rate limiting, HTTPS, audit logging |
+
+### Development
+| Page | Description |
+|------|-------------|
+| [API Reference](./api.md) | Game API and Web API endpoints |
+| [Plugins](./plugin.md) | Create and install plugins |
+| [Discord Integration](./discord.md) | Discord webhooks and bot setup |
 
 ---
 
-## ✨ Thank You
+## Quick Links
 
-Thank you for contributing, testing, or simply reading!  
-We hope this documentation helps you understand Neodyme better — and inspires you to build something awesome with it
+- **Server Port:** 3551 (default)
+- **Web Interface:** `http://localhost:3551`
+- **Configuration:** `server.properties` and `config/`
+- **Database:** `data/` (JSON) or MongoDB
 
-Discord: @aorux01
+---
+
+## Support
+
+- **Discord:** @aorux01
+- **GitHub Issues:** Report bugs and request features
+- **Pull Requests:** Contributions welcome!
+
+---
+
+Thank you for using Neodyme!
