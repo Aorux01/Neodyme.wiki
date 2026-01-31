@@ -539,11 +539,11 @@ The command system supports partial matching:
 ## 🎨 Role Display in Game
 
 Players with roles will have their role displayed as a prefix:
-- `[DEVELOPER] PlayerName` - Blue
-- `[ADMIN] PlayerName` - Red
-- `[MODERATOR] PlayerName` - Yellow
-- `[HELPER] PlayerName` - Cyan
-- `[FOUNDER] PlayerName` - Purple
+- `[DEVELOPER] PlayerName`
+- `[ADMIN] PlayerName`
+- `[MODERATOR] PlayerName`
+- `[HELPER] PlayerName`
+- `[FOUNDER] PlayerName`
 - `PlayerName` - No prefix for regular players
 
 **The command system provides complete server management without needing to restart or modify configuration files manually!**
