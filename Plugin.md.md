@@ -1,8 +1,8 @@
-# 🔌 Plugin System
+# Plugin System
 
 Neodyme features a powerful plugin system that allows you to extend server functionality without modifying the core codebase.
 
-## 📁 Plugin Structure
+## Plugin Structure
 
 Plugins are loaded from the `plugins/` directory and must follow this structure:
 
@@ -45,7 +45,7 @@ class MyPlugin {
 module.exports = MyPlugin;
 ```
 
-## 🚀 Plugin Manager API
+## Plugin Manager API
 
 The `PluginManager` class provides these static methods:
 
@@ -73,7 +73,7 @@ await PluginManager.reload();
 await PluginManager.unloadAll();
 ```
 
-## 📝 Creating Your First Plugin
+## Creating Your First Plugin
 
 ### 1. Basic Example: Welcome Message Plugin
 ```javascript
@@ -148,7 +148,7 @@ class DiscordIntegration {
 module.exports = DiscordIntegration;
 ```
 
-## 🔧 Plugin Configuration
+## Plugin Configuration
 
 ### Accessing Server Configuration
 Plugins can access the server configuration:
@@ -180,7 +180,7 @@ LoggerService.log('warn', 'Warning message');
 LoggerService.log('error', 'Error message');
 ```
 
-## 🎯 Best Practices
+## Best Practices
 
 ### 1. Error Handling
 ```javascript
@@ -247,7 +247,7 @@ class DependentPlugin {
 }
 ```
 
-## 🔄 Hot-Reloading Plugins
+## Hot-Reloading Plugins
 
 Plugins support hot-reloading during runtime:
 
@@ -261,7 +261,7 @@ if (success) {
 }
 ```
 
-## 📊 Plugin Lifecycle
+## Plugin Lifecycle
 
 1. **Discovery**: PluginManager scans `plugins/` directory for `.js` files
 2. **Validation**: Checks for required `name` and `init` method
@@ -269,7 +269,7 @@ if (success) {
 4. **Runtime**: Plugin operates until server shutdown or reload
 5. **Cleanup**: `shutdown()` method is called when plugin is unloaded
 
-## 🚨 Common Issues & Solutions
+## Common Issues & Solutions
 
 ### Plugin Not Loading
 - **Issue**: Plugin file has syntax errors
