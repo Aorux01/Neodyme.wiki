@@ -4,9 +4,9 @@ Neodyme features a comprehensive command system that allows server administrator
 
 **Version:** 1.2.0
 
-## 📖 Command List
+## Command List
 
-### 🔍 Server Information Commands
+### Server Information Commands
 
 #### `/help [page]`
 Displays all available commands with pagination.
@@ -41,11 +41,11 @@ Performs a comprehensive health check of all server components.
 ```bash
 /health
 # Output: Server Health Check:
-#          ✓ Database: Connected (JSON)
-#          ✓ XMPP Server: Running
-#          ✓ Web Interface: Enabled
-#          ✓ Memory: 245MB (OK)
-#          ✓ Uptime: 2h 15m 30s
+#          Database: Connected (JSON)
+#          XMPP Server: Running
+#          Web Interface: Enabled
+#          Memory: 245MB (OK)
+#          Uptime: 2h 15m 30s
 #          Overall Status: HEALTHY
 ```
 
@@ -56,7 +56,7 @@ Quick readiness check to verify the server is accepting connections.
 # Output: Server is ready and accepting connections
 ```
 
-### ⚙️ Server Management Commands
+### Server Management Commands
 
 #### `/reload`
 Reloads the server configuration without restarting.
@@ -78,7 +78,7 @@ Clears the console and displays the Neodyme banner.
 /clear
 ```
 
-### 🔌 Plugin Management Commands
+### Plugin Management Commands
 
 #### `/plugins list`
 Lists all loaded plugins with their versions.
@@ -129,7 +129,7 @@ Shows plugin command usage.
 /plugins help
 ```
 
-### 👥 Account Management Commands
+### Account Management Commands
 
 #### `/createaccount <email> <password> <displayName>`
 Creates a new player account.
@@ -217,7 +217,7 @@ Unlocks an account that was locked due to failed login attempts.
 # Output: Account "LockedPlayer" has been unlocked
 ```
 
-### 🔑 Token Management Commands
+### Token Management Commands
 
 #### `/tokens stats`
 Displays statistics about active tokens.
@@ -258,7 +258,7 @@ Shows token information for a specific user.
 #          Last token issued: 2024-01-15 14:30:00
 ```
 
-### 🛍️ Shop Management Commands
+### Shop Management Commands
 
 #### `/shop rotate`
 Forces immediate shop rotation.
@@ -285,7 +285,7 @@ Displays shop rotation timing information.
 #          Time until next rotation: 9h 30m
 ```
 
-### 🚫 Ban Management Commands
+### Ban Management Commands
 
 #### `/ban add <username> <reason> [duration]`
 Bans a player with optional duration.
@@ -332,7 +332,7 @@ Lists all currently banned players.
 #            Reason: Harassment
 ```
 
-### 👤 Player Information Commands
+### Player Information Commands
 
 #### `/player <username>`
 Displays comprehensive information about a player.
@@ -348,7 +348,7 @@ Displays comprehensive information about a player.
 #          Created: 2024-01-10 09:15:00
 ```
 
-### 💾 Backup Management Commands
+### Backup Management Commands
 
 #### `/backup create`
 Creates a manual database backup.
@@ -411,7 +411,7 @@ Forces cleanup of old backups based on expiry settings.
 # Output: Backup cleanup completed
 ```
 
-### ✅ Confirmation Commands
+### Confirmation Commands
 
 #### `/confirm <restore|delete>`
 Confirms pending backup operations.
@@ -427,7 +427,7 @@ Cancels any pending operations.
 # Output: Cancelled pending restore: backup-20240115-143000
 ```
 
-## 🎯 Usage Tips
+## Usage Tips
 
 ### Role Hierarchy
 The role system follows this hierarchy (highest to lowest):
@@ -446,12 +446,12 @@ The command system supports partial matching:
 ```
 
 ### Color-coded Output
-- ✅ **Green**: Success messages
-- ℹ️ **Blue/Cyan**: Information messages and command syntax
-- ⚠️ **Yellow**: Warning messages
-- ❌ **Red**: Error messages and critical information
-- 🟣 **Magenta**: Founder role
-- 🔵 **Cyan**: Helper role
+- **Green**: Success messages
+- **Blue/Cyan**: Information messages and command syntax
+- **Yellow**: Warning messages
+- **Red**: Error messages and critical information
+- **Magenta**: Founder role
+- **Cyan**: Helper role
 
 ### Safe Operations
 - Backup operations require explicit confirmation
@@ -459,7 +459,7 @@ The command system supports partial matching:
 - Role changes are immediate but reversible
 - All commands include error handling and validation
 
-## 🔧 Advanced Usage
+## Advanced Usage
 
 ### Monitoring Server Health
 ```bash
@@ -505,7 +505,7 @@ The command system supports partial matching:
 /admin set "NewHelper" 0
 ```
 
-## 🚨 Troubleshooting
+## Troubleshooting
 
 ### Command Not Found
 - Check spelling and case sensitivity
@@ -527,7 +527,7 @@ The command system supports partial matching:
 - Check write permissions in backup directory
 - Verify backup name exists: `/backup list`
 
-## 📝 Notes
+## Notes
 
 - All commands are executed in real-time and affect the running server
 - Most commands provide immediate feedback with color-coded responses
@@ -536,7 +536,7 @@ The command system supports partial matching:
 - Bans can be temporary or permanent with automatic expiry handling
 - The command system is designed to be intuitive and developer-friendly
 
-## 🎨 Role Display in Game
+## Role Display in Game
 
 Players with roles will have their role displayed as a prefix:
 - `[DEVELOPER] PlayerName`
