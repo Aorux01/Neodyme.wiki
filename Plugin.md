@@ -10,7 +10,7 @@ The plugin system is controlled via the `server.properties` file:
 plugins=true    # Enable/disable plugin loading
 ```
 
-When `plugins=true`, the server automatically scans the `plugins/` directory at startup and loads all valid `.js` files.
+When `plugins=true`, the server automatically scans the `plugins/` directory at startup and loads all valid `.js` files or subdirectories containing an `index.js` file.
 
 ---
 
@@ -66,6 +66,8 @@ This means you can modify a plugin and reload it without restarting the server.
 | `name` | string | Yes | Unique plugin identifier |
 | `version` | string | No | Plugin version (default: "1.0.0") |
 | `description` | string | No | Plugin description |
+| `author` | string | No | Plugin author name |
+| `minBackendVersion` | string | No | Minimum required backend version (e.g., "1.2.0") |
 | `dependencies` | array | No | List of required plugins |
 | `init(pluginManager)` | async function | Yes | Initialization method |
 | `shutdown()` | async function | No | Cleanup method |
@@ -77,6 +79,8 @@ class MyPlugin {
     name = "MyPlugin";
     version = "1.0.0";
     description = "My plugin description";
+    author = "Your Name";
+    minBackendVersion = "1.2.0";  // Plugin won't load on older versions
 
     async init(pluginManager) {
         // Initialization code
@@ -94,12 +98,35 @@ module.exports = MyPlugin;
 
 ### Validation
 
-The PluginManager checks two mandatory conditions:
+The PluginManager checks several conditions before loading a plugin:
 
 1. **`plugin.name`**: must be defined and non-empty
 2. **`plugin.init`**: must be a function
+3. **`plugin.minBackendVersion`**: if defined, the current backend version must be >= this value
 
-If either condition is not met, the plugin is rejected with the error "Invalid plugin structure".
+If conditions 1 or 2 are not met, the plugin is rejected with the error "Invalid plugin structure".
+
+If condition 3 is not met, the plugin is rejected with an error like:
+```
+Plugin MyPlugin requires backend version 1.3.0 or higher (current: 1.2.0)
+```
+
+### Version Compatibility
+
+The `minBackendVersion` property allows you to ensure your plugin only loads on compatible backend versions:
+
+```javascript
+class MyPlugin {
+    name = "MyPlugin";
+    minBackendVersion = "1.2.0";  // Won't load on 1.1.x or earlier
+    // ...
+}
+```
+
+Version comparison follows semantic versioning (semver):
+- `1.2.0` > `1.1.6`
+- `1.2.1` > `1.2.0`
+- `2.0.0` > `1.9.9`
 
 ---
 
@@ -110,12 +137,15 @@ If either condition is not met, the plugin is rejected with the error "Invalid p
 | Method | Description | Return |
 |--------|-------------|--------|
 | `PluginManager.load()` | Load all plugins from `plugins/` directory | void |
-| `PluginManager.loadPlugin(name)` | Load a specific plugin by filename | boolean |
+| `PluginManager.loadPlugin(name)` | Load a specific plugin by filename or folder name | boolean |
 | `PluginManager.reloadPlugin(name)` | Reload a plugin (shutdown + load) | boolean |
 | `PluginManager.reload()` | Reload all plugins | void |
 | `PluginManager.unload()` | Unload all plugins | void |
 | `PluginManager.unloadAll()` | Alias for unload() | void |
 | `PluginManager.getPlugins()` | Return list of active plugins | array |
+| `PluginManager.getPlugin(name)` | Get a specific plugin by name | Plugin or null |
+| `PluginManager.getPluginInfo(name)` | Get detailed info about a plugin | object or null |
+| `PluginManager.getBackendVersion()` | Get the current backend version | string |
 
 ### Usage Within a Plugin
 
@@ -239,6 +269,8 @@ class HelloPlugin {
     name = "HelloPlugin";
     version = "1.0.0";
     description = "Demo plugin";
+    author = "Your Name";
+    minBackendVersion = "1.2.0";
 
     async init(pluginManager) {
         LoggerService.log('success', 'HelloPlugin initialized');
@@ -333,6 +365,8 @@ class DiscordPlugin {
     name = "DiscordPlugin";
     version = "2.0.0";
     description = "Discord integration for Neodyme";
+    author = "Neodyme Team";
+    minBackendVersion = "1.2.0";
 
     async init(pluginManager) {
         this.botEnabled = ConfigManager.get('discordBot');
@@ -434,8 +468,9 @@ Use the correct log level:
 |---------|----------------|----------|
 | "Invalid plugin structure" | `name` or `init` missing | Verify required properties are defined |
 | Syntax error | Invalid JavaScript code | Check file syntax |
-| "Plugin file does not exist" | Wrong filename | Verify file is in `plugins/` |
+| "Plugin file does not exist" | Wrong filename | Verify file is in `plugins/` or `plugins/<name>/index.js` |
 | init() returns false | Initialization failure | Check logs for details |
+| "requires backend version X.X.X" | Backend too old | Update backend or lower `minBackendVersion` |
 
 ### Plugin Not Reloading
 
@@ -455,11 +490,44 @@ If your server consumes increasing memory:
 
 ## Directory Structure
 
+Plugins can be organized in two ways:
+
+### Single File Plugins
+
+```
+neodyme/
+  plugins/
+    MyPlugin.js             # Single file plugin
+    AnotherPlugin.js
+```
+
+### Subdirectory Plugins (Recommended for complex plugins)
+
+```
+neodyme/
+  plugins/
+    my-plugin/              # Plugin folder
+      index.js              # Main plugin file (required)
+      config.json           # Plugin configuration
+      utils.js              # Additional files
+    discord-integration/
+      index.js
+      config.json
+```
+
+The PluginManager automatically detects both formats:
+- Direct `.js` files in `plugins/`
+- Subdirectories containing an `index.js` file
+
+### Full Project Structure
+
 ```
 neodyme/
   plugins/                  # Plugins directory
-    MyPlugin.js             # Plugin file
-    AnotherPlugin.js
+    MyPlugin.js             # Single file plugin
+    discord-integration/    # Subdirectory plugin
+      index.js
+      config.json
   src/
     manager/
       plugin-manager.js     # Plugin manager
