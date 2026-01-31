@@ -1,286 +1,475 @@
 # Plugin System
 
-Neodyme features a powerful plugin system that allows you to extend server functionality without modifying the core codebase.
+Neodyme features a plugin system that allows you to extend server functionality without modifying the core codebase. Plugins are JavaScript modules loaded dynamically at server startup.
+
+## Configuration
+
+The plugin system is controlled via the `server.properties` file:
+
+```properties
+plugins=true    # Enable/disable plugin loading
+```
+
+When `plugins=true`, the server automatically scans the `plugins/` directory at startup and loads all valid `.js` files.
+
+---
+
+## Architecture
+
+### How It Works
+
+The `PluginManager` is a static class that manages the complete plugin lifecycle:
+
+```
+Server startup
+       |
+       v
+PluginManager.load()
+       |
+       v
+Scan plugins/ directory
+       |
+       v
+For each .js file:
+  1. Clear require cache (hot-reload)
+  2. Import plugin class
+  3. Instantiate (new PluginClass())
+  4. Validate (name + init required)
+  5. Call init(pluginManager)
+  6. If success: add to active plugins list
+       |
+       v
+Plugins active and ready
+```
+
+### Loading Mechanism
+
+The PluginManager uses `require.cache` to enable hot-reload:
+
+```javascript
+// Cache is cleared before each load
+delete require.cache[require.resolve(pluginPath)];
+const PluginClass = require(pluginPath);
+const plugin = new PluginClass();
+```
+
+This means you can modify a plugin and reload it without restarting the server.
+
+---
 
 ## Plugin Structure
 
-Plugins are loaded from the `plugins/` directory and must follow this structure:
+### Properties and Methods
+
+| Element | Type | Required | Description |
+|---------|------|----------|-------------|
+| `name` | string | Yes | Unique plugin identifier |
+| `version` | string | No | Plugin version (default: "1.0.0") |
+| `description` | string | No | Plugin description |
+| `dependencies` | array | No | List of required plugins |
+| `init(pluginManager)` | async function | Yes | Initialization method |
+| `shutdown()` | async function | No | Cleanup method |
+
+### Minimal Template
 
 ```javascript
 class MyPlugin {
-    // Required properties
     name = "MyPlugin";
     version = "1.0.0";
-    description = "A custom plugin for Neodyme";
+    description = "My plugin description";
 
-    // Optional: Plugin dependencies
-    dependencies = [];
-
-    /**
-     * Initialization method - REQUIRED
-     * @param {PluginManager} pluginManager - The plugin manager instance
-     * @returns {boolean} - Return true if initialization succeeded
-     */
     async init(pluginManager) {
-        try {
-            // Your initialization code here
-            LoggerService.log('info', `Plugin ${this.name} initialized successfully`);
-            return true;
-        } catch (error) {
-            LoggerService.log('error', `Failed to initialize ${this.name}: ${error.message}`);
-            return false;
-        }
+        // Initialization code
+        // Return true = success, false = failure
+        return true;
     }
 
-    /**
-     * Cleanup method - OPTIONAL but recommended
-     * Called when plugin is unloaded or server shuts down
-     */
     async shutdown() {
-        // Clean up resources, close connections, etc.
-        LoggerService.log('info', `Plugin ${this.name} shut down`);
+        // Resource cleanup (optional but recommended)
     }
 }
 
 module.exports = MyPlugin;
 ```
 
-## Plugin Manager API
+### Validation
 
-The `PluginManager` class provides these static methods:
+The PluginManager checks two mandatory conditions:
 
-### Loading Plugins
+1. **`plugin.name`**: must be defined and non-empty
+2. **`plugin.init`**: must be a function
+
+If either condition is not met, the plugin is rejected with the error "Invalid plugin structure".
+
+---
+
+## PluginManager API
+
+### Available Methods
+
+| Method | Description | Return |
+|--------|-------------|--------|
+| `PluginManager.load()` | Load all plugins from `plugins/` directory | void |
+| `PluginManager.loadPlugin(name)` | Load a specific plugin by filename | boolean |
+| `PluginManager.reloadPlugin(name)` | Reload a plugin (shutdown + load) | boolean |
+| `PluginManager.reload()` | Reload all plugins | void |
+| `PluginManager.unload()` | Unload all plugins | void |
+| `PluginManager.unloadAll()` | Alias for unload() | void |
+| `PluginManager.getPlugins()` | Return list of active plugins | array |
+
+### Usage Within a Plugin
+
 ```javascript
-// Load all plugins from plugins/ directory
-await PluginManager.load();
+async init(pluginManager) {
+    // Store reference for later use
+    this.pluginManager = pluginManager;
 
-// Load a specific plugin by filename (without .js extension)
-await PluginManager.loadPlugin("MyCustomPlugin");
+    // Access other loaded plugins
+    const plugins = PluginManager.getPlugins();
+    const otherPlugin = plugins.find(p => p.name === "OtherPlugin");
 
-// Get list of loaded plugins
-const loadedPlugins = PluginManager.getPlugins();
-```
-
-### Management Operations
-```javascript
-// Reload a specific plugin
-await PluginManager.reloadPlugin("MyPlugin");
-
-// Reload all plugins
-await PluginManager.reload();
-
-// Unload all plugins (usually called on server shutdown)
-await PluginManager.unloadAll();
-```
-
-## Creating Your First Plugin
-
-### 1. Basic Example: Welcome Message Plugin
-```javascript
-class WelcomePlugin {
-    name = "WelcomePlugin";
-    version = "1.0.0";
-    description = "Sends welcome messages to players";
-
-    async init(pluginManager) {
-        // Store reference to plugin manager for later use
-        this.pluginManager = pluginManager;
-        
-        // Register event handlers or modify server behavior here
-        LoggerService.log('success', 'WelcomePlugin loaded - ready to greet players!');
-        return true;
+    if (otherPlugin) {
+        // Interact with the other plugin
+        otherPlugin.someMethod();
     }
 
-    // Example method that could be called from other parts of your code
-    sendWelcomeMessage(playerId) {
-        // Your custom logic here
-        LoggerService.log('info', `Sending welcome to player ${playerId}`);
-    }
-
-    async shutdown() {
-        LoggerService.log('info', 'WelcomePlugin unloaded');
-    }
-}
-
-module.exports = WelcomePlugin;
-```
-
-### 2. Advanced Example: Discord Integration Plugin
-```javascript
-class DiscordIntegration {
-    name = "DiscordIntegration";
-    version = "2.1.0";
-    description = "Integrates Discord with Neodyme server";
-    dependencies = [];
-
-    async init(pluginManager) {
-        this.pluginManager = pluginManager;
-        
-        // Check if Discord bot is enabled in config
-        if (ConfigManager.get('discordBot')) {
-            await this.initializeDiscordBot();
-        }
-        
-        if (ConfigManager.get('discordWebhook')) {
-            await this.initializeWebhooks();
-        }
-
-        LoggerService.log('success', 'DiscordIntegration plugin loaded');
-        return true;
-    }
-
-    async initializeDiscordBot() {
-        // Discord bot initialization logic
-        LoggerService.log('info', 'Discord bot integration enabled');
-    }
-
-    async initializeWebhooks() {
-        // Webhook initialization logic
-        LoggerService.log('info', 'Discord webhook integration enabled');
-    }
-
-    async shutdown() {
-        // Clean up Discord connections
-        LoggerService.log('info', 'DiscordIntegration plugin unloaded');
-    }
-}
-
-module.exports = DiscordIntegration;
-```
-
-## Plugin Configuration
-
-### Accessing Server Configuration
-Plugins can access the server configuration:
-```javascript
-const ConfigManager = require('./managers/ConfigManager');
-
-class ConfigurablePlugin {
-    // ... plugin properties
-
-    async init(pluginManager) {
-        // Read server configuration
-        const debugMode = ConfigManager.get('debug');
-        const serverPort = ConfigManager.get('port');
-        
-        if (debugMode) {
-            LoggerService.log('info', `Server running on port ${serverPort}`);
-        }
-        
-        return true;
-    }
+    return true;
 }
 ```
 
-### Using Logger Service
+---
+
+## Available Services
+
+Plugins have access to Neodyme's internal services:
+
+### LoggerService
+
 ```javascript
+const LoggerService = require('../src/service/logger/logger-service');
+
 LoggerService.log('info', 'Informational message');
-LoggerService.log('success', 'Success message');
+LoggerService.log('success', 'Operation successful');
 LoggerService.log('warn', 'Warning message');
-LoggerService.log('error', 'Error message');
+LoggerService.log('error', 'Error detected');
 ```
+
+### ConfigManager
+
+```javascript
+const ConfigManager = require('../src/manager/config-manager');
+
+// Read a value from server.properties
+const debug = ConfigManager.get('debug');
+const port = ConfigManager.get('port');
+const discordBot = ConfigManager.get('discordBot');
+```
+
+### Discord Integration
+
+If `discordBot=true` or `discordWebhook=true` in the configuration, the PluginManager automatically logs that the plugin supports Discord:
+
+```javascript
+async init(pluginManager) {
+    if (ConfigManager.get('discordBot')) {
+        // Initialize Discord bot
+    }
+
+    if (ConfigManager.get('discordWebhook')) {
+        // Initialize webhooks
+    }
+
+    return true;
+}
+```
+
+---
+
+## Lifecycle
+
+### Initialization Phase
+
+```
+1. Server starts
+2. PluginManager.load() is called
+3. plugins/ directory is scanned
+4. Each .js file is processed:
+   - Module is imported
+   - Instance is created
+   - init() is called with pluginManager as parameter
+   - If init() returns true: plugin is added to the list
+   - If init() returns false: plugin is ignored
+5. Total loaded plugins count is displayed
+```
+
+### Unloading Phase
+
+```
+1. Server stops OR reload is requested
+2. PluginManager.unload() is called
+3. For each active plugin:
+   - If shutdown() exists: it is called
+   - Plugin is removed from the list
+4. Plugin list is cleared
+```
+
+### Hot-Reloading a Plugin
+
+```
+1. reloadPlugin("MyPlugin") is called
+2. Plugin is found in the list
+3. shutdown() is called (if defined)
+4. Plugin is removed from the list
+5. loadPlugin("MyPlugin") is called
+6. require cache is cleared
+7. Module is re-imported
+8. init() is called
+```
+
+---
+
+## Examples
+
+### Basic Plugin
+
+```javascript
+const LoggerService = require('../src/service/logger/logger-service');
+
+class HelloPlugin {
+    name = "HelloPlugin";
+    version = "1.0.0";
+    description = "Demo plugin";
+
+    async init(pluginManager) {
+        LoggerService.log('success', 'HelloPlugin initialized');
+        return true;
+    }
+
+    async shutdown() {
+        LoggerService.log('info', 'HelloPlugin stopped');
+    }
+}
+
+module.exports = HelloPlugin;
+```
+
+### Plugin with Periodic Tasks
+
+```javascript
+const LoggerService = require('../src/service/logger/logger-service');
+
+class SchedulerPlugin {
+    name = "SchedulerPlugin";
+    version = "1.0.0";
+
+    constructor() {
+        this.intervals = [];
+    }
+
+    async init(pluginManager) {
+        // Task executed every 5 minutes
+        const interval = setInterval(() => {
+            this.periodicTask();
+        }, 5 * 60 * 1000);
+
+        this.intervals.push(interval);
+        LoggerService.log('success', 'SchedulerPlugin started');
+        return true;
+    }
+
+    periodicTask() {
+        LoggerService.log('info', 'Periodic task executed');
+    }
+
+    async shutdown() {
+        // Important: clean up intervals
+        this.intervals.forEach(interval => clearInterval(interval));
+        this.intervals = [];
+        LoggerService.log('info', 'SchedulerPlugin stopped, intervals cleaned up');
+    }
+}
+
+module.exports = SchedulerPlugin;
+```
+
+### Plugin with Dependencies
+
+```javascript
+const LoggerService = require('../src/service/logger/logger-service');
+const PluginManager = require('../src/manager/plugin-manager');
+
+class DependentPlugin {
+    name = "DependentPlugin";
+    version = "1.0.0";
+    dependencies = ["DatabasePlugin", "CachePlugin"];
+
+    async init(pluginManager) {
+        // Check that dependencies are loaded
+        const plugins = PluginManager.getPlugins();
+
+        for (const dep of this.dependencies) {
+            const found = plugins.find(p => p.name === dep);
+            if (!found) {
+                LoggerService.log('error', `Missing dependency: ${dep}`);
+                return false;
+            }
+        }
+
+        LoggerService.log('success', 'All dependencies found');
+        return true;
+    }
+}
+
+module.exports = DependentPlugin;
+```
+
+### Discord Plugin
+
+```javascript
+const LoggerService = require('../src/service/logger/logger-service');
+const ConfigManager = require('../src/manager/config-manager');
+
+class DiscordPlugin {
+    name = "DiscordPlugin";
+    version = "2.0.0";
+    description = "Discord integration for Neodyme";
+
+    async init(pluginManager) {
+        this.botEnabled = ConfigManager.get('discordBot');
+        this.webhookEnabled = ConfigManager.get('discordWebhook');
+
+        if (this.botEnabled) {
+            await this.initBot();
+        }
+
+        if (this.webhookEnabled) {
+            await this.initWebhook();
+        }
+
+        if (!this.botEnabled && !this.webhookEnabled) {
+            LoggerService.log('warn', 'DiscordPlugin: no integration enabled');
+        }
+
+        return true;
+    }
+
+    async initBot() {
+        // Bot initialization logic
+        LoggerService.log('info', 'Discord bot initialized');
+    }
+
+    async initWebhook() {
+        // Webhook initialization logic
+        LoggerService.log('info', 'Discord webhooks initialized');
+    }
+
+    async shutdown() {
+        // Clean disconnect
+        LoggerService.log('info', 'DiscordPlugin disconnected');
+    }
+}
+
+module.exports = DiscordPlugin;
+```
+
+---
 
 ## Best Practices
 
-### 1. Error Handling
+### Error Handling
+
+Always wrap initialization code in a try-catch:
+
 ```javascript
 async init(pluginManager) {
     try {
-        // Your initialization code
-        if (!someRequiredCondition) {
-            throw new Error('Required condition not met');
-        }
+        // Initialization code
+        await this.connectToDatabase();
+        await this.loadConfig();
         return true;
     } catch (error) {
-        LoggerService.log('error', `Plugin ${this.name} failed: ${error.message}`);
+        LoggerService.log('error', `${this.name}: ${error.message}`);
         return false;
     }
 }
 ```
 
-### 2. Resource Management
+### Resource Cleanup
+
+Always implement `shutdown()` if your plugin uses:
+- Intervals or timeouts
+- Database connections
+- WebSocket connections
+- Open files
+- Event listeners
+
+### Relative Paths
+
+Use `path.join` and `__dirname` for file paths:
+
 ```javascript
-class ResourceIntensivePlugin {
-    constructor() {
-        this.intervals = [];
-        this.timeouts = [];
-    }
+const path = require('path');
 
-    async init(pluginManager) {
-        // Store intervals/timeouts for cleanup
-        this.intervals.push(setInterval(() => {
-            this.periodicTask();
-        }, 60000));
-        
-        return true;
-    }
-
-    async shutdown() {
-        // Clean up all intervals and timeouts
-        this.intervals.forEach(clearInterval);
-        this.timeouts.forEach(clearTimeout);
-        LoggerService.log('info', 'Cleaned up all timers');
-    }
+async init(pluginManager) {
+    const configPath = path.join(__dirname, 'config.json');
+    // ...
 }
 ```
 
-### 3. Plugin Dependencies
-```javascript
-class DependentPlugin {
-    name = "DependentPlugin";
-    version = "1.0.0";
-    dependencies = ["DatabasePlugin", "AuthPlugin"];
+### Appropriate Logging
 
-    async init(pluginManager) {
-        const plugins = PluginManager.getPlugins();
-        const hasDependencies = this.dependencies.every(dep => 
-            plugins.some(plugin => plugin.name === dep)
-        );
-        
-        if (!hasDependencies) {
-            LoggerService.log('error', `Missing dependencies: ${this.dependencies.join(', ')}`);
-            return false;
-        }
-        
-        return true;
-    }
-}
-```
+Use the correct log level:
+- `info`: general information
+- `success`: successful operations
+- `warn`: abnormal but non-blocking situations
+- `error`: errors requiring attention
 
-## Hot-Reloading Plugins
+---
 
-Plugins support hot-reloading during runtime:
-
-```javascript
-// Reload a plugin without restarting the server
-const success = await PluginManager.reloadPlugin("WelcomePlugin");
-if (success) {
-    LoggerService.log('success', 'Plugin reloaded successfully');
-} else {
-    LoggerService.log('error', 'Failed to reload plugin');
-}
-```
-
-## Plugin Lifecycle
-
-1. **Discovery**: PluginManager scans `plugins/` directory for `.js` files
-2. **Validation**: Checks for required `name` and `init` method
-3. **Initialization**: Calls `init()` method with PluginManager instance
-4. **Runtime**: Plugin operates until server shutdown or reload
-5. **Cleanup**: `shutdown()` method is called when plugin is unloaded
-
-## Common Issues & Solutions
+## Troubleshooting
 
 ### Plugin Not Loading
-- **Issue**: Plugin file has syntax errors
-- **Solution**: Check JavaScript syntax and console for error messages
 
-### Missing Dependencies
-- **Issue**: Plugin requires other plugins that aren't loaded
-- **Solution**: Ensure dependency plugins are loaded first or use `dependencies` array
+| Symptom | Probable Cause | Solution |
+|---------|----------------|----------|
+| "Invalid plugin structure" | `name` or `init` missing | Verify required properties are defined |
+| Syntax error | Invalid JavaScript code | Check file syntax |
+| "Plugin file does not exist" | Wrong filename | Verify file is in `plugins/` |
+| init() returns false | Initialization failure | Check logs for details |
+
+### Plugin Not Reloading
+
+Hot-reload requires:
+1. File must be in the `plugins/` directory
+2. Name passed to `reloadPlugin()` must exactly match the plugin's `name`
+3. JavaScript file must have the same name as the plugin (without .js extension)
 
 ### Memory Leaks
-- **Issue**: Plugin doesn't clean up intervals/timeouts
-- **Solution**: Always implement `shutdown()` method to clean resources
 
-Your plugins will automatically load when the server starts if they're placed in the `plugins/` directory and follow the required structure.
+If your server consumes increasing memory:
+1. Verify `shutdown()` cleans up all intervals/timeouts
+2. Verify event listeners are removed
+3. Verify connections are closed
+
+---
+
+## Directory Structure
+
+```
+neodyme/
+  plugins/                  # Plugins directory
+    MyPlugin.js             # Plugin file
+    AnotherPlugin.js
+  src/
+    manager/
+      plugin-manager.js     # Plugin manager
+    service/
+      logger/
+        logger-service.js   # Logging service
+```
+
+---
+
+## Community Plugins
+
+See all [available plugins](https://github.com/Aorux01/Neodyme-Plugins)
