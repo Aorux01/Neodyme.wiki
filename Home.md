@@ -18,16 +18,15 @@ Here you'll find everything you need to understand, configure, and extend **Neod
 ### Features
 | Page | Description |
 |------|-------------|
-| [Web Interface](./web_interface.md) | Dashboard, moderator panel, admin panel, developer panel |
+| [Web Interface](./Web_Interface) | Dashboard, moderator panel, admin panel, developer panel |
 | [Database](./Database) | JSON, MongoDB, backup system, migration |
-| [Security](./security.md) | Authentication, rate limiting, HTTPS, audit logging |
+| [Security](./Security) | Authentication, rate limiting, HTTPS, audit logging |
 
 ### Development
 | Page | Description |
 |------|-------------|
 | [API Reference](./API) | Game API and Web API endpoints |
-| [Plugins](./plugin.md) | Create and install plugins |
-| [Discord Integration](./discord.md) | Discord webhooks and bot setup |
+| [Plugins](./Plugin) | Create and install plugins |
 
 ---
 
