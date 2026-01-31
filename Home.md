@@ -25,7 +25,7 @@ Here you'll find everything you need to understand, configure, and extend **Neod
 ### Development
 | Page | Description |
 |------|-------------|
-| [API Reference](./api.md) | Game API and Web API endpoints |
+| [API Reference](./API) | Game API and Web API endpoints |
 | [Plugins](./plugin.md) | Create and install plugins |
 | [Discord Integration](./discord.md) | Discord webhooks and bot setup |
 
