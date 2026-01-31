@@ -12,7 +12,7 @@ Here you'll find everything you need to understand, configure, and extend **Neod
 ### Getting Started
 | Page | Description |
 |------|-------------|
-| [Getting Started](./getting_started.md) | Installation, setup, and full configuration reference |
+| [Getting Started](./Getting_Started) | Installation, setup, and full configuration reference |
 | [Commands](./Commands) | Console command reference |
 
 ### Features
