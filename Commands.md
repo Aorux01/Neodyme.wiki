@@ -110,6 +110,19 @@ Reloads a specific plugin or all plugins.
 /plugins reload all            # Reload all plugins
 ```
 
+#### `/plugins info <pluginName>`
+Shows detailed information about a specific plugin.
+```bash
+/plugins info DiscordIntegration
+# Output: Plugin Information: DiscordIntegration
+#          Version:            1.0.0
+#          Description:        Discord bot and webhook integration
+#          Author:             Aorux - Neodyme Team
+#          Min Backend Ver:    1.2.0
+#          Dependencies:       None
+#          Path:               .../plugins/discord-integration/index.js
+```
+
 #### `/plugins help`
 Shows plugin command usage.
 ```bash
