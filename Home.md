@@ -3,7 +3,7 @@
 Welcome to the official **Neodyme Wiki**!
 Here you'll find everything you need to understand, configure, and extend **Neodyme** - a fully-featured Fortnite backend server.
 
-**Current Version:** 1.2.0 | **API Version:** 1.3
+**Current Version:** 1.2.3 | **API Version:** 1.4
 
 ---
 
