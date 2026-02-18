@@ -38,7 +38,7 @@ The server is configured via the `server.properties` file. Below is a detailed e
 ```properties
 port=3551                # Network port
 version=1.2.3            # Backend version
-apiVersion=1.3           # API version
+apiVersion=1.5           # API version
 customVersion=true       # Allow any client version to connect
 fnVersion=3.50           # Required version when customVersion=false
 ```
