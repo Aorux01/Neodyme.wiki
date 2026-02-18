@@ -80,53 +80,148 @@ Clears the console and displays the Neodyme banner.
 
 ### Plugin Management Commands
 
+#### `/plugins store list [page]`
+Lists all available plugins from the plugin store with pagination.
+```bash
+/plugins store list        # Show first page
+/plugins store list 2      # Show page 2
+# Output: Available plugins in store (Page 1/1) - Total: 5
+#         Store version: 1.0.0 | Last updated: 11/02/2025 13:00:00
+#
+#         1. Discord Integration v1.0.0 [INSTALLED]
+#            Enhanced Discord integration features
+#            Author: Aorux [Official Plugin] | Category: integration | Downloads: 523
+#            ID: discord-integration
+```
+
+#### `/plugins store search <query>`
+Searches for plugins by name, description, author, or tags.
+```bash
+/plugins store search discord
+# Output: Searching for: "discord"...
+#         Found 1 plugin(s):
+#         1. Discord Integration v1.0.0
+#            Enhanced Discord integration features
+#            ID: discord-integration
+```
+
+#### `/plugins store info <plugin-id>`
+Shows detailed information about a plugin from the store.
+```bash
+/plugins store info discord-integration
+# Output: Discord Integration v1.0.0
+#         Description:        Enhanced Discord integration features
+#         Author:             Aorux [Official Plugin]
+#         Category:           integration
+#         Version:            1.0.0
+#         Min Backend:        1.2.0
+#         License:            MIT
+#         Downloads:          523
+#         Rating:             ★★★★★ 4.8/5
+#         Status:             Not installed
+#         Tags:               discord, social
+#         NPM Dependencies:   discord.js, axios
+#         Files:              3 file(s)
+#         Repository:         https://github.com/Aorux01/Neodyme-Plugins
+#
+#         Install with: /plugins store install discord-integration
+```
+
+#### `/plugins store install <plugin-id>`
+Downloads and installs a plugin from the store with progress bar.
+```bash
+/plugins store install discord-integration
+# Output: Installing plugin: Discord Integration v1.0.0
+#         Author: Aorux [Official Plugin]
+#         Description: Enhanced Discord integration features
+#         Fetching plugin manifest...
+#         Downloading 3 file(s)...
+#           index.js: ██████████████████████████████ 100% (32.66 KB / 32.66 KB)
+#         ✓ Downloaded: index.js (1/3)
+#           config.json: ██████████████████████████████ 100% (1.89 KB / 1.89 KB)
+#         ✓ Downloaded: config.json (2/3)
+#           README.md: ██████████████████████████████ 100% (6.44 KB / 6.44 KB)
+#         ✓ Downloaded: README.md (3/3)
+#         Installing npm dependencies...
+#         Installing npm dependencies: discord.js, axios
+#           added 2 packages in 3s
+#         Dependencies installed successfully
+#         Loading plugin...
+#         ✓ Plugin 'Discord Integration' installed and loaded successfully!
+```
+
+#### `/plugins store uninstall <plugin-id>`
+Uninstalls a plugin installed from the store.
+```bash
+/plugins store uninstall discord-integration
+# Output: Unloading plugin...
+#         Unloaded plugin: discord-integration
+#         Plugin 'discord-integration' uninstalled successfully
+```
+
+#### `/plugins store update <plugin-id>`
+Updates an installed plugin to the latest version.
+```bash
+/plugins store update discord-integration
+# Output: Updating plugin: discord-integration
+#         Unloading plugin...
+#         Installing plugin: Discord Integration v1.1.0
+#         ...
+#         ✓ Plugin 'Discord Integration' installed and loaded successfully!
+```
+
+#### `/plugins store refresh`
+Refreshes the plugin store cache to fetch the latest plugin list.
+```bash
+/plugins store refresh
+# Output: Refreshing plugins store cache...
+#         Store cache refreshed successfully
+```
+
 #### `/plugins list`
-Lists all loaded plugins with their versions.
+Lists all currently loaded plugins with their versions.
 ```bash
 /plugins list
-# Output: Loaded plugins (3):
-#          - WelcomePlugin v1.0.0
-#          - DiscordIntegration v2.1.0
+# Output: Loaded plugins (2):
+#          - discord-integration v1.0.0
+#          - welcome-message v1.0.0
 ```
 
 #### `/plugins load <pluginName|all>`
-Loads a specific plugin or all plugins.
+Loads a specific plugin or all plugins from the plugins directory.
 ```bash
-/plugins load WelcomePlugin    # Load single plugin
-/plugins load all              # Load all plugins
+/plugins load discord-integration   # Load single plugin
+/plugins load all                   # Load all plugins
 ```
 
 #### `/plugins unload <pluginName|all>`
 Unloads a specific plugin or all plugins.
 ```bash
-/plugins unload WelcomePlugin  # Unload single plugin
-/plugins unload all            # Unload all plugins
+/plugins unload discord-integration  # Unload single plugin
+/plugins unload all                  # Unload all plugins
 ```
 
 #### `/plugins reload <pluginName|all>`
 Reloads a specific plugin or all plugins.
 ```bash
-/plugins reload WelcomePlugin  # Reload single plugin
-/plugins reload all            # Reload all plugins
+/plugins reload discord-integration  # Reload single plugin
+/plugins reload all                  # Reload all plugins
 ```
 
 #### `/plugins info <pluginName>`
-Shows detailed information about a specific plugin.
+Shows detailed information about a currently loaded plugin.
 ```bash
-/plugins info DiscordIntegration
-# Output: Plugin Information: DiscordIntegration
+/plugins info discord-integration
+# Output: Plugin Information: discord-integration
 #          Version:            1.0.0
-#          Description:        Discord bot and webhook integration
+#          Description:        Enhanced Discord integration features
 #          Author:             Aorux - Neodyme Team
+#          License:            MIT
 #          Min Backend Ver:    1.2.0
-#          Dependencies:       None
-#          Path:               .../plugins/discord-integration/index.js
-```
-
-#### `/plugins help`
-Shows plugin command usage.
-```bash
-/plugins help
+#          NPM Dependencies:   discord.js, axios
+#          Path:               plugins/discord-integration/index.js
+#          Repository:         https://github.com/Aorux01/Neodyme-Plugins
+#          Homepage:           https://github.com/Aorux01/Neodyme-Plugins#readme
 ```
 
 ### Account Management Commands
