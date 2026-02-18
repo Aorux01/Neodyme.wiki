@@ -67,8 +67,12 @@ This means you can modify a plugin and reload it without restarting the server.
 | `version` | string | No | Plugin version (default: "1.0.0") |
 | `description` | string | No | Plugin description |
 | `author` | string | No | Plugin author name |
+| `license` | string | No | Plugin license (e.g., "MIT") |
+| `repository` | string | No | Repository URL |
+| `homepage` | string | No | Plugin homepage URL |
+| `bugs` | string | No | Bug tracker URL |
 | `minBackendVersion` | string | No | Minimum required backend version (e.g., "1.2.0") |
-| `dependencies` | array | No | List of required plugins |
+| `dependencies` | object | No | Dependencies (npm packages and other plugins) |
 | `init(pluginManager)` | async function | Yes | Initialization method |
 | `shutdown()` | async function | No | Cleanup method |
 
@@ -76,11 +80,28 @@ This means you can modify a plugin and reload it without restarting the server.
 
 ```javascript
 class MyPlugin {
-    name = "MyPlugin";
-    version = "1.0.0";
-    description = "My plugin description";
-    author = "Your Name";
-    minBackendVersion = "1.2.0";  // Plugin won't load on older versions
+    constructor() {
+        // Basic information (required)
+        this.name = "MyPlugin";
+        this.version = "1.0.0";
+        this.description = "My plugin description";
+        this.author = "Your Name";
+
+        // Additional metadata (optional)
+        this.license = "MIT";
+        this.repository = "https://github.com/username/my-plugin";
+        this.homepage = "https://github.com/username/my-plugin#readme";
+        this.bugs = "https://github.com/username/my-plugin/issues";
+
+        // Version compatibility
+        this.minBackendVersion = "1.2.0";  // Plugin won't load on older versions
+
+        // Dependencies (new format)
+        this.dependencies = {
+            npm: ["axios", "moment"],           // NPM packages to install
+            plugins: ["other-plugin-name"]      // Other Neodyme plugins required
+        };
+    }
 
     async init(pluginManager) {
         // Initialization code
@@ -90,6 +111,27 @@ class MyPlugin {
 
     async shutdown() {
         // Resource cleanup (optional but recommended)
+    }
+}
+
+module.exports = MyPlugin;
+```
+
+### Legacy Format Support
+
+For backward compatibility, the old format is still supported:
+
+```javascript
+class MyPlugin {
+    name = "MyPlugin";
+    version = "1.0.0";
+    description = "My plugin description";
+    author = "Your Name";
+    minBackendVersion = "1.2.0";
+    dependencies = ["axios", "moment"];  // Old format (treated as npm dependencies)
+
+    async init(pluginManager) {
+        return true;
     }
 }
 
@@ -331,28 +373,65 @@ const LoggerService = require('../src/service/logger/logger-service');
 const PluginManager = require('../src/manager/plugin-manager');
 
 class DependentPlugin {
-    name = "DependentPlugin";
-    version = "1.0.0";
-    dependencies = ["DatabasePlugin", "CachePlugin"];
+    constructor() {
+        this.name = "DependentPlugin";
+        this.version = "1.0.0";
+        this.description = "Plugin that depends on other plugins and npm packages";
+        this.author = "Your Name";
+
+        // Dependencies in new format
+        this.dependencies = {
+            npm: ["axios", "moment"],                    // NPM packages
+            plugins: ["DatabasePlugin", "CachePlugin"]   // Other plugins required
+        };
+    }
 
     async init(pluginManager) {
-        // Check that dependencies are loaded
+        // Check that plugin dependencies are loaded
         const plugins = PluginManager.getPlugins();
 
-        for (const dep of this.dependencies) {
-            const found = plugins.find(p => p.name === dep);
-            if (!found) {
-                LoggerService.log('error', `Missing dependency: ${dep}`);
-                return false;
+        if (this.dependencies.plugins && this.dependencies.plugins.length > 0) {
+            for (const dep of this.dependencies.plugins) {
+                const found = plugins.find(p => p.name === dep);
+                if (!found) {
+                    LoggerService.log('error', `Missing plugin dependency: ${dep}`);
+                    return false;
+                }
             }
         }
 
         LoggerService.log('success', 'All dependencies found');
+
+        // NPM dependencies are automatically installed by the plugin installer
+        // You can now safely use them
+        const axios = require('axios');
+        const moment = require('moment');
+
         return true;
     }
 }
 
 module.exports = DependentPlugin;
+```
+
+### Automatic NPM Dependency Installation
+
+When installing a plugin from the store with `/plugins store install`, NPM dependencies are automatically installed:
+
+```bash
+/plugins store install my-plugin
+# Output: Installing plugin: MyPlugin v1.0.0
+#         ...
+#         Installing npm dependencies...
+#         Installing npm dependencies: axios, moment
+#           added 2 packages in 3s
+#         Dependencies installed successfully
+```
+
+**Note:** For manually installed plugins (not from the store), you must install NPM dependencies yourself:
+
+```bash
+npm install axios moment
 ```
 
 ### Discord Plugin
@@ -409,6 +488,37 @@ module.exports = DiscordPlugin;
 ---
 
 ## Best Practices
+
+### Complete Plugin Metadata
+
+For plugins published to the store, always include complete metadata:
+
+```javascript
+constructor() {
+    // Required
+    this.name = "my-plugin";
+    this.version = "1.0.0";
+
+    // Highly recommended for store
+    this.description = "Clear, concise description of what your plugin does";
+    this.author = "Your Name or Organization";
+    this.license = "MIT";  // or GPL-3.0, Apache-2.0, etc.
+
+    // URLs for community
+    this.repository = "https://github.com/username/my-plugin";
+    this.homepage = "https://github.com/username/my-plugin#readme";
+    this.bugs = "https://github.com/username/my-plugin/issues";
+
+    // Compatibility
+    this.minBackendVersion = "1.2.0";
+
+    // Dependencies
+    this.dependencies = {
+        npm: ["axios"],    // List all NPM packages used
+        plugins: []        // List required Neodyme plugins
+    };
+}
+```
 
 ### Error Handling
 
@@ -537,6 +647,86 @@ neodyme/
 ```
 
 ---
+
+## Plugin Store
+
+Neodyme features an integrated plugin store that allows you to discover, install, and update plugins directly from the console.
+
+### Using the Plugin Store
+
+#### Browse Available Plugins
+
+```bash
+/plugins store list        # Show all available plugins
+/plugins store search discord   # Search for specific plugins
+```
+
+#### View Plugin Details
+
+```bash
+/plugins store info discord-integration
+# Shows: description, author, version, dependencies, ratings, etc.
+```
+
+#### Install a Plugin
+
+```bash
+/plugins store install discord-integration
+# Downloads files, installs NPM dependencies, and loads the plugin automatically
+```
+
+#### Update Plugins
+
+```bash
+/plugins store update discord-integration
+# Updates to the latest version from the store
+```
+
+### Plugin Store Features
+
+- **📦 Automatic Installation**: Downloads all plugin files and installs NPM dependencies
+- **📊 Progress Tracking**: Real-time progress bars during download
+- **🔍 Smart Search**: Search by name, author, description, or tags
+- **⚡ Version Check**: Ensures backend compatibility before installation
+- **🔄 Hot-Reload**: Plugins are automatically loaded after installation
+- **📝 Metadata**: View ratings, download counts, and detailed information
+
+### Publishing to the Plugin Store
+
+To publish your plugin to the official Neodyme Plugin Store:
+
+1. **Prepare your plugin** with all required properties:
+   ```javascript
+   this.name = "my-plugin";
+   this.version = "1.0.0";
+   this.description = "Clear description";
+   this.author = "Your Name";
+   this.license = "MIT";
+   this.repository = "https://github.com/username/my-plugin";
+   this.dependencies = {
+       npm: ["package1", "package2"],
+       plugins: []
+   };
+   ```
+
+2. **Test your plugin** locally
+3. **Create a manifest** (see [PLUGIN_STORE_SETUP.md](PLUGIN_STORE_SETUP.md))
+4. **Submit a pull request** to [Neodyme-Plugins](https://github.com/Aorux01/Neodyme-Plugins)
+
+### Store Repository Structure
+
+```
+Neodyme-Plugins/
+├── data/
+│   ├── plugins.json                    # List of all plugins
+│   └── plugins/
+│       └── my-plugin.json              # Plugin manifest
+└── plugins/
+    └── my-plugin/
+        ├── index.js                    # Main plugin file
+        ├── config.json                 # Configuration
+        └── README.md                   # Documentation
+```
 
 ## Community Plugins
 
