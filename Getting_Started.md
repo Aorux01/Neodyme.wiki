@@ -37,7 +37,7 @@ The server is configured via the `server.properties` file. Below is a detailed e
 ### [1] Core Server Settings
 ```properties
 port=3551                # Network port
-version=1.2.0            # Backend version
+version=1.2.3            # Backend version
 apiVersion=1.3           # API version
 customVersion=true       # Allow any client version to connect
 fnVersion=3.50           # Required version when customVersion=false
@@ -56,6 +56,17 @@ debugIps=false            # Log client IP addresses
 plugins=true             # Enable the plugin system
 autoShopRotation=true    # Enable automatic daily shop rotation
 ```
+
+When `plugins=true`, the plugin system is enabled and plugins can be managed via the console:
+
+```bash
+/plugins list                                    # List loaded plugins
+/plugins store list                              # Browse available plugins from the store
+/plugins store install <plugin-id>               # Download, install and load a plugin
+/plugins store update <plugin-id>                # Update an installed plugin
+```
+
+See [plugin.md](./plugin.md) for the full plugin documentation.
 
 ### [4] XMPP Chat Server
 ```properties
@@ -222,7 +233,7 @@ Place your SSL certificate and private key in `config/ssl/`. Changing protocol r
 
 ## Content Configuration (config/ folder)
 
-### XP System (`xp_config.json`)
+### XP System (`experience.json`)
 
 ```json
 {
@@ -252,16 +263,28 @@ Place your SSL certificate and private key in `config/ssl/`. Changing protocol r
 }
 ```
 
-### Shop System (`shop_config.json`)
+### Shop System (`shop.json`)
 
 ```json
 {
   "shopRotationTime": "00:00",
-  "shopDailyItemsCount": 6,
-  "shopFeaturedItemsCount": 8,
   "shopChapterLimit": 5,
   "shopSeasonLimit": "REMIX",
-  "shopExcludedItems": []
+  "shopExcludedItems": [],
+  "shopCategories": {
+    "daily": {
+      "count": 6,
+      "storefrontName": "BRDailyStorefront",
+      "tileSize": "Small",
+      "displayName": "Daily"
+    },
+    "featured": {
+      "count": 8,
+      "storefrontName": "BRWeeklyStorefront",
+      "tileSize": "Normal",
+      "displayName": "Featured"
+    }
+  }
 }
 ```
 
@@ -269,16 +292,78 @@ Place your SSL certificate and private key in `config/ssl/`. Changing protocol r
 - `shopChapterLimit`: Maximum chapter number for shop items
 - `shopSeasonLimit`: Maximum season identifier for items
 - `shopExcludedItems`: Array of item IDs to exclude from rotation
+- `shopCategories`: Configure daily and featured sections (item count, storefront name, tile size)
 
-### Game Servers (`gameserver_lists.json`)
+### Message of the Day (`motd.json`)
 
-Regional configuration for game servers:
-- Server locations (NAE, NAW, EU, ASIA, OCE, BR, ME)
-- Ping URLs for latency testing
-- Game modes (Solo, Duos, Squads, Creative, Arena)
-- Matchmaking settings (load balancing, queue timeouts, bot fill)
+In-game news and announcements displayed on the lobby screen. Supports multilingual content for all keys:
 
-See the complete file in your installation directory.
+```json
+{
+  "contentItems": [
+    {
+      "contentId": "neodyme-welcome",
+      "contentFields": {
+        "title": { "en": "Welcome to Neodyme", "fr": "Bienvenue sur Neodyme" },
+        "body": { "en": "Have a phenomenal gaming experience!" },
+        "entryType": "Texte",
+        "sortingPriority": 90,
+        "hidden": false
+      },
+      "contentSchemaName": "MotdTextNewsWithVideo"
+    }
+  ]
+}
+```
+
+- `entryType`: `"Texte"` for text items, `"Website"` for website links with a button
+- `sortingPriority`: Higher values appear first in the lobby news feed
+- `hidden`: Set to `true` to hide an item without deleting it
+- `contentSchemaName`: `MotdTextNewsWithVideo` or `MotdWebsiteNewsWithVideo`
+
+### Game Servers (`game-servers.json`)
+
+Regional configuration for game servers and matchmaking:
+
+```json
+{
+  "regions": {
+    "EU": {
+      "name": "Europe West",
+      "ping_url": "https://ping-eu.neodyme.com/ping",
+      "servers": [
+        {
+          "id": "eu-01",
+          "ip": "127.0.0.1",
+          "port": 7781,
+          "gamemode": "BR_Solo",
+          "max_players": 100,
+          "status": "online"
+        }
+      ]
+    }
+  },
+  "game_modes": {
+    "BR_Solo": { "max_players": 100, "team_size": 1, "enabled": true },
+    "BR_Duos": { "max_players": 100, "team_size": 2, "enabled": true },
+    "BR_Squads": { "max_players": 100, "team_size": 4, "enabled": true }
+  },
+  "load_balancing": {
+    "strategy": "lowest_ping_first",
+    "fallback_region": "NAE"
+  },
+  "matchmaking_settings": {
+    "queue_timeout_seconds": 300,
+    "bot_fill_enabled": false,
+    "min_players_to_start": 2
+  }
+}
+```
+
+- Supported regions: `NAW`, `NAE`, `EU`, `ASIA`, `OCE`, `BR`, `ME`
+- `status`: `"online"` or `"offline"` to enable/disable a server
+- `load_balancing.strategy`: `"lowest_ping_first"` routes players to the nearest server
+- `bot_fill_enabled`: Fill empty slots with bots when `true`
 
 ---
 
@@ -327,8 +412,14 @@ Register your first account through the web interface, then use the console comm
 neodyme/
   config/                 # Configuration files (shop, xp, gameservers, ssl)
   data/                   # JSON database files (when using databaseType=json)
-  plugins/                # Plugin directory
+  plugins/                # Plugin directory (auto-populated by /plugins store install)
+    my-plugin/            # Subdirectory plugin (recommended)
+      index.js
+      config.json
+    MyPlugin.js           # Single-file plugin
   src/                    # Source code
+    manager/              # Core managers (plugins, commands, shop, etc.)
+    service/              # Services (logger, token, etc.)
   web/                    # Web interface files (HTML, CSS, JS)
   server.js               # Main entry point
   server.properties       # Server configuration
@@ -361,7 +452,7 @@ neodyme/
 
 ### Shop not rotating
 - Verify `autoShopRotation=true` in `server.properties`
-- Check `shop_config.json` exists with valid settings
+- Check `shop.json` exists with valid settings
 - Use `/shop status` to check rotation timing
 
 ---
