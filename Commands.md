@@ -2,7 +2,7 @@
 
 Neodyme features a comprehensive command system that allows server administrators to manage and monitor the server in real-time through the console.
 
-**Version:** 1.2.0
+**Version:** 1.2.3
 
 ## Command List
 
